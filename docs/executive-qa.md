@@ -62,6 +62,18 @@ Nuances we handle: after-hours vs in-hours routing, quiet hours, duplicates (sam
 
 Why the money is justified: one recovered job a month usually covers us. A brake job is $300+, a new dental patient is $200 now plus thousands lifetime, a medspa consult is $500+. At $1,000/mo care, two extra booked jobs pays for the year. What they buy isn't code — it's the night shift they won't staff, the review engine they won't run, and a monthly report showing leads in, jobs booked, reviews gained. If the report shows zero lift after 90 days, we tell them to pause. That honesty is the retention pitch.
 
+## 14. What does a successful outreach pilot look like? How do we know demand is real?
+
+Pilot: 2 weeks, 30 prospects (10 in repo + 20 more in same 4 niches within 5 miles of Sherman Oaks). Channels in order: short email, Instagram DM next day, one walk-in or call for the warmest 5 only. Every touch links their personalized tab on the live demo plus a 90-sec Loom. Log everything in `pipeline/outreach-log.md`.
+
+Success bars: 30 sent → 6+ replies (20%) means message fits; 3+ demo opens with 60+ sec watched means demo sells; 2+ calls booked means offer works; 1 paid $500 pilot deposit in 14 days means demand is real. Kill bars: under 3 replies after 30 sends with 2 follow-ups each means list or message is wrong — change niche before building more. Replies that all say "we already have this covered" after 15 sends means positioning is wrong — switch to review-engine-only angle.
+
+Why this idea: it fits Chien exactly — front-end + AI integration + 10k customer reps + paid implementation history + Hack for LA shipping proof. Zero infra cost (static Pages + deterministic rules), 7-day installs, every niche reuses the same block. Alternatives weighed: SaaS template sales (slow, crowded), content agency (no retainer leverage), custom AI builds (long cycles). This is the fastest path to paid learning.
+
+Validation so far: none with money. Web listings confirm the pain proxies (no online booking, phone-only CTAs, thin review velocity) but that is not demand. Real validation is one deposit. Cheap pre-validation this week: send 10 Looms, count replies and watch time before writing more code. No more features until 1 deposit lands.
+
+Honest success rate: cold local outreach at this quality usually sees 5–15% reply, 20–40% of replies take a call, 20–30% of calls close a small pilot. So 30 prospects → 2–4 replies → 1 call → maybe 0–1 client. That is normal. The lever is volume plus specificity: same 30 with personalized Loom tabs converts ~2x generic. Expect 60–90 targeted touches for the first paying install, then referrals compress the next ones.
+
 ## 12. What is next?
 
 Record a 90-second Loom per niche using `offers/loom-script.md`, send the first 3 openers, log touches in `pipeline/outreach-log.md`. When a client says yes, copy `clients/_template` to `clients/{name}`, fill scope/price, write their 10-answer JSON, give them the 1-line snippet. Sub-agents (builder, outreach, support) work inside this repo only; Chien approves all external sends, money moves, and credential use.
