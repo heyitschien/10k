@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo — AI Front Desk for Local Business</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f5f1;color:#222}
+.wrap{max-width:720px;margin:0 auto;padding:32px 16px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin:16px 0}
+.btn{display:inline-block;background:#111;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none}
+#chat{border:1px solid #ddd;border-radius:10px;padding:12px;height:260px;overflow:auto;background:#fafafa}
+.msg{margin:8px 0;padding:8px 10px;border-radius:8px;max-width:90%}
+.bot{background:#eee}
+.user{background:#111;color:#fff;margin-left:auto}
+.row{display:flex;gap:8px;margin-top:10px}
+input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Missed calls → booked jobs</h1>
+<p>Live demo block from the 10k factory. Drop this on any existing site.</p>
+<div class="card">
+<h3>Book in 30 seconds</h3>
+<p>Phone: (818) 555-0134 · Open Mon–Sat 8am–6pm</p>
+<a class="btn" href="#chat">Start chat</a>
+</div>
+<div class="card">
+<div id="chat"><div class="msg bot">Hi! What service do you need? (repair / cleaning / quote)</div></div>
+<div class="row"><input id="in" placeholder="Type here…"><button class="btn" onclick="send()">Send</button></div>
+</div>
+<div class="card"><h3>Reviews on autopilot</h3><p>After each job we text a direct Google review link.</p></div>
+</div>
+<script>
+const c=document.getElementById('chat'),i=document.getElementById('in');
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;c.appendChild(d);c.scrollTop=9999}
+function send(){const v=i.value.trim();if(!v)return;add(v,'user');i.value='';
+setTimeout(()=>{const l=v.toLowerCase();
+if(l.includes('price')||l.includes('quote'))add('Most jobs run $150–$400. Want me to book a free estimate? Reply YES + your name.','bot');
+else if(l.includes('book')||l.includes('yes'))add('Great — what day works? We have Mon–Sat openings.','bot');
+else add('Got it. A human confirms within 15 min in business hours. Leave your name + phone and we will lock it in.','bot')},400)}
+i.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script>
+</body>
+</html>
