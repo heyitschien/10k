@@ -52,6 +52,16 @@ Lead with the missed-call pain, show their personalized tab in 40 seconds, offer
 
 README + OWNERSHIP (Chien owns 100%), offers/pricing, pitch script, loom script, pipeline/leads.csv (10 real Sherman Oaks businesses with addresses/phones/angles), outreach log, first-3-openers, products/demo-site (tabbed demo), products/embed (snippet + per-client configs), ops/agent-playbook + QA checklist, docs (this file). GitHub Pages deploys `products/demo-site` to the live URL on every push to main.
 
+## 13. How do we guarantee booking works across phone, email, or any CRM — and justify the price?
+
+Short answer: we don't promise their backend will be perfect. We promise no lead ever disappears, and we prove it monthly.
+
+How it works per channel: phone/SMS shops get an instant text with name + need + time asked, plus a once-daily email digest as backup. Email-only shops get a formatted lead email with reply-to set to the customer. Shops with a CRM or booking tool (HubSpot, GoHighLevel, Booksy, Mindbody, Google Calendar) get the same lead pushed by webhook or Zapier-style forward into that system — but SMS/email always stays on as the fallback, so a CRM outage never loses the job. Every lead gets an ID, a timestamp, and a 15-minute confirmation window: if the shop doesn't confirm, the customer gets a polite "we're on it, expect a call by X" message instead of silence.
+
+Nuances we handle: after-hours vs in-hours routing, quiet hours, duplicates (same phone within 24h merges), spam filtering, wrong-number capture, and a human-in-the-loop rule — the bot books tentatively ("holding Tuesday 10am") and the shop confirms with one tap. We never silently write to their calendar without a confirm step in v1.
+
+Why the money is justified: one recovered job a month usually covers us. A brake job is $300+, a new dental patient is $200 now plus thousands lifetime, a medspa consult is $500+. At $1,000/mo care, two extra booked jobs pays for the year. What they buy isn't code — it's the night shift they won't staff, the review engine they won't run, and a monthly report showing leads in, jobs booked, reviews gained. If the report shows zero lift after 90 days, we tell them to pause. That honesty is the retention pitch.
+
 ## 12. What is next?
 
 Record a 90-second Loom per niche using `offers/loom-script.md`, send the first 3 openers, log touches in `pipeline/outreach-log.md`. When a client says yes, copy `clients/_template` to `clients/{name}`, fill scope/price, write their 10-answer JSON, give them the 1-line snippet. Sub-agents (builder, outreach, support) work inside this repo only; Chien approves all external sends, money moves, and credential use.
