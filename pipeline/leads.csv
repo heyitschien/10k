@@ -1,3 +1,11 @@
-business,contact,source,status,last_touch,notes
-Example Auto Repair – Sherman Oaks,,,new,,no online booking
-Example Dental – Van Nuys,,,new,,slow review replies
+business,address,phone,source,status,angle
+Paul's Automotive Service Center,"5146 Van Nuys Blvd, Sherman Oaks CA 91403",(818) 783-3997,web,new,no online booking seen - missed-call textback
+Sherman Oaks Exclusive,"4601 Van Nuys Blvd, Sherman Oaks CA 91403",(818) 986-1130,web,new,chat for quotes + booking
+Sherman Oaks Auto Center,"4715 Van Nuys Blvd, Sherman Oaks CA 91403",(818) 906-0656,web,new,lead capture + reviews
+Riverside Dental,"12926 Riverside Dr Suite D, Sherman Oaks CA 91423",(818) 784-5889,web,new,insurance FAQs + booking
+Sherman Oaks Dental - Fotovat,"4849 Van Nuys Blvd Suite 101, Sherman Oaks CA 91403",(818) 781-3411,web,new,appointment requests + reminders
+Green Dental & Orthodontics,"14401 Burbank Blvd, Sherman Oaks CA 91401",(818) 782-9500,web,new,ortho FAQs + consult booking
+ServiStar Plumbing and HVAC,"13351 Riverside Dr, Sherman Oaks CA 91423",(818) 873-0613,web,new,emergency dispatch + estimates
+Kilowatt Heating Air & Electric,"4925 Sepulveda Blvd, Sherman Oaks CA 91403",(818) 514-4959,web,new,estimate booking + reviews
+Blue Medi Spa,"14622 Ventura Blvd #118, Sherman Oaks CA 91403",(818) 783-3600,web,new,consult booking + aftercare FAQs
+Cosmetic Injectables Center,"14460 Ventura Blvd, Sherman Oaks CA 91423",(818) 322-0122,web,new,specials + consult booking
