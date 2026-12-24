@@ -74,6 +74,16 @@ Validation so far: none with money. Web listings confirm the pain proxies (no on
 
 Honest success rate: cold local outreach at this quality usually sees 5–15% reply, 20–40% of replies take a call, 20–30% of calls close a small pilot. So 30 prospects → 2–4 replies → 1 call → maybe 0–1 client. That is normal. The lever is volume plus specificity: same 30 with personalized Loom tabs converts ~2x generic. Expect 60–90 targeted touches for the first paying install, then referrals compress the next ones.
 
+## 15. Is the integration model smart long-term? How does it scale? What else could agents sell?
+
+Honest take: the $2.5k install + $1k/mo chatbot is smart starter cash, weak forever business. Math: 10 clients at $1k = $10k MRR, but churn kills it — shops cancel, owners change, someone undercuts at $49/mo. Local Sherman Oaks has maybe 200 real fits; at 3% close that is 6 clients. You must expand to the Valley, then LA, then remote install, or you stall at $3–6k with support load. It scales only if installs drop under 4 hours each and support is one monthly report plus async tweaks. Otherwise you bought a job.
+
+Why I started here anyway: zero build cost, paid in 14 days if demand exists, teaches you exact objections for the product next. It funds the real engine.
+
+Agent-native products that need no per-client integration (ranked): (1) Review engine as product — $99/mo flat, business connects Google in 5 min, we auto-send review texts and flag bad ones. Same code for all, agents handle onboarding. (2) Missed-call textback service — $149/mo, one Twilio number forwards to them, auto-texts "sorry we missed you" in 60 seconds. Tiny setup, huge perceived value. (3) Niche template packs + install videos — $299 once for "dental front-desk kit" with copy-paste answers and Loom guides; agents update quarterly. (4) Hyperlocal directory/leadgen you own — "Sherman Oaks emergency plumber" page that ranks, then sells the calls. Slower, but you keep the asset.
+
+Would I go with pure integration? No as the endgame. Yes as weeks 1–6 cash and validation. Plan: sell 2 installs, use their money and FAQs to harden the review engine + textback into self-serve products, then shift outreach from "custom install" to "$99/mo, live tonight." Agents run onboarding, billing nudges, and reports. That is the durable $10k: 60 shops at $149 beats 10 shops at $1k for churn survival.
+
 ## 12. What is next?
 
 Record a 90-second Loom per niche using `offers/loom-script.md`, send the first 3 openers, log touches in `pipeline/outreach-log.md`. When a client says yes, copy `clients/_template` to `clients/{name}`, fill scope/price, write their 10-answer JSON, give them the 1-line snippet. Sub-agents (builder, outreach, support) work inside this repo only; Chien approves all external sends, money moves, and credential use.
