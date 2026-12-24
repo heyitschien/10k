@@ -30,6 +30,8 @@ input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
 <p>Pick a business type. Each tab is the same block, re-skinned for that niche.</p>
 <div class="tabs" id="tabs"></div>
 <div class="card">
+<label class="hint" for="biz">Preview as:</label>
+<select id="biz" style="width:100%;padding:10px;border-radius:8px;margin:8px 0"></select>
 <h3 id="bname">—</h3>
 <p class="meta" id="bmeta">—</p>
 <p class="hint" id="bangle">—</p>
@@ -43,24 +45,29 @@ input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
 <p class="hint">Demo only — no real booking. For a client this forwards to their phone + calendar + Google profile.</p>
 </div>
 <script>
+const B={
+auto:[["Paul's Automotive Service Center","(818) 783-3997 · 5146 Van Nuys Blvd"],["Sherman Oaks Exclusive","(818) 986-1130 · 4601 Van Nuys Blvd"],["Sherman Oaks Auto Center","(818) 906-0656 · Van Nuys Blvd"]],
+dental:[["Riverside Dental","(818) 784-5889 · 12926 Riverside Dr"],["Sherman Oaks Dental","(818) 781-3411 · 4849 Van Nuys Blvd"],["Green Dental & Orthodontics","(818) 782-9500 · 14401 Burbank Blvd"]],
+hvac:[["ServiStar Plumbing and HVAC","(818) 873-0613 · 13351 Riverside Dr"],["Kilowatt Heating, Air & Electric","(818) 514-4959 · 4925 Sepulveda Blvd"]],
+medspa:[["Blue Medi Spa","(818) 783-3600 · 14622 Ventura Blvd"],["Cosmetic Injectables Center","(818) 322-0122 · 14460 Ventura Blvd"]]};
 const V={
-auto:{label:"Auto Repair",name:"Demo Auto — like Paul's Automotive",meta:"Phone: (818) 783-3997 · Mon–Sat 8am–6pm · 5146 Van Nuys Blvd",angle:"Wins: after-hours quote + brake/oil FAQs turn into booked bays.",greet:"Hi! Need a repair, oil change, or a quote? (try: brake price / open saturday?)",chips:["brake price?","open saturday?","need oil change"],rev:"After each repair we text a direct Google review link.",
+auto:{label:"Auto Repair",biz:0,angle:"Wins: after-hours quote + brake/oil FAQs turn into booked bays.",greet:"Hi! Need a repair, oil change, or a quote? (try: brake price / open saturday?)",chips:["brake price?","open saturday?","need oil change"],rev:"After each repair we text a direct Google review link.",
 rules:[["brake","Brake jobs here run $250–$450 with free inspection. Want me to hold a bay? Reply YES + your name + car."],
 ["oil","Oil change is $79–$119, about 45 min. Want tomorrow morning? Reply YES + your name."],
 ["saturday|open|hour","Open Mon–Sat 8am–6pm. Sundays closed — leave your name + phone and we confirm first thing."],
 ["price|quote|cost","Most repairs land $150–$600. Send year/make + symptom and we price it tight."],
 ["book|yes|schedule","Great — what day works? We hold Mon–Sat slots. Drop name + phone to lock it."]]},
-dental:{label:"Dental",name:"Demo Dental — like Riverside Dental",meta:"Phone: (818) 784-5889 · Mon–Fri 9am–5pm · Riverside Dr",angle:"Wins: insurance + new-patient FAQs turn into booked chairs.",greet:"Hi! New patient, cleaning, or tooth pain? (try: medi-cal? / cleaning price?)",chips:["do you take medi-cal?","cleaning price?","tooth hurts"],rev:"After each visit we text a direct Google review link.",
+dental:{label:"Dental",biz:0,angle:"Wins: insurance + new-patient FAQs turn into booked chairs.",greet:"Hi! New patient, cleaning, or tooth pain? (try: medi-cal? / cleaning price?)",chips:["do you take medi-cal?","cleaning price?","tooth hurts"],rev:"After each visit we text a direct Google review link.",
 rules:[["medi-cal|insurance","Yes — most PPOs plus Medi-Cal/Denti-Cal, with CareCredit. Bring your card, we verify in minutes. New-patient exam when?"],
 ["cleaning|price|cost","Cleaning + exam runs $99–$199 without insurance. Want me to book you? Reply YES + your name."],
 ["hurt|pain|emergency","Sorry — we hold same-day spots for pain. Call now or drop name + phone and we call back within 15 min in hours."],
 ["book|yes|appointment","Great — mornings or afternoons better? Drop name + phone and we confirm."]]},
-hvac:{label:"Plumbing / HVAC",name:"Demo Home Services — like ServiStar",meta:"Phone: (818) 873-0613 · 24/7 dispatch · Riverside Dr",angle:"Wins: emergency triage + estimate booking, day or night.",greet:"Hi! Plumbing leak, no heat/AC, or estimate? (try: water heater / no AC?)",chips:["water heater leaking","no AC","estimate?"],rev:"After each job we text a direct Google review link.",
+hvac:{label:"Plumbing / HVAC",biz:0,angle:"Wins: emergency triage + estimate booking, day or night.",greet:"Hi! Plumbing leak, no heat/AC, or estimate? (try: water heater / no AC?)",chips:["water heater leaking","no AC","estimate?"],rev:"After each job we text a direct Google review link.",
 rules:[["leak|water heater|flood","Shut the valve if you can — we run 24/7 dispatch. Tech can roll today. Drop address + phone for ETA."],
 ["ac|heat|furnace|no air","No-cool calls jump the line in heat. Filter changed recently? Either way, drop address + phone for today's window."],
 ["price|estimate|cost","Estimates are free on replacements. Most service calls $129–$349. Want a window today? Reply YES + address."],
 ["book|yes|schedule","Got it — today or tomorrow better? Drop address + phone and dispatch confirms."]]},
-medspa:{label:"Med Spa",name:"Demo Med Spa — like Blue Medi Spa",meta:"Phone: (818) 783-3600 · Tue–Sat 10am–6pm · Ventura Blvd",angle:"Wins: treatment + price FAQs turn into consult bookings.",greet:"Hi! Botox, laser, or facial? (try: botox price / book consult?)",chips:["botox price?","book consult","laser for dark spots?"],rev:"After each visit we text a direct Google review link.",
+medspa:{label:"Med Spa",biz:0,angle:"Wins: treatment + price FAQs turn into consult bookings.",greet:"Hi! Botox, laser, or facial? (try: botox price / book consult?)",chips:["botox price?","book consult","laser for dark spots?"],rev:"After each visit we text a direct Google review link.",
 rules:[["botox|filler|price|cost","Botox runs ~$12–$15/unit, consult confirms units. Specials monthly. Want a free consult? Reply YES + your name."],
 ["laser|spot|hair","Laser consult first — we check skin type, then quote. Tue–Sat openings. Want in this week?"],
 ["facial|peel","Facials from $129. 45–60 min. Mornings or afternoons better?"],
@@ -71,8 +78,12 @@ const tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),
 function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
 function render(){const v=V[cur];
 tabs.innerHTML="";order.forEach(k=>{const b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=()=>{cur=k;render()};tabs.appendChild(b)});
-document.getElementById('bname').textContent=v.name;
-document.getElementById('bmeta').textContent=v.meta;
+const sel=document.getElementById('biz');sel.innerHTML="";
+B[cur].forEach((bb,idx)=>{const o=document.createElement('option');o.value=idx;o.textContent=bb[0];sel.appendChild(o)});
+sel.value=v.biz;sel.onchange=()=>{V[cur].biz=+sel.value;render()};
+const biz=B[cur][v.biz];
+document.getElementById('bname').textContent=biz[0];
+document.getElementById('bmeta').textContent=biz[1];
 document.getElementById('bangle').textContent=v.angle;
 document.getElementById('brev').textContent=v.rev;
 chat.innerHTML="";add(v.greet,'bot');
