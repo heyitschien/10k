@@ -3,44 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo — AI Front Desk for Local Business</title>
+<title>Demo — AI Front Desk by Niche</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f6f5f1;color:#222}
-.wrap{max-width:720px;margin:0 auto;padding:32px 16px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
 .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin:16px 0}
-.btn{display:inline-block;background:#111;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none}
-#chat{border:1px solid #ddd;border-radius:10px;padding:12px;height:260px;overflow:auto;background:#fafafa}
-.msg{margin:8px 0;padding:8px 10px;border-radius:8px;max-width:90%}
+.btn{display:inline-block;background:#111;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+#chat{border:1px solid #ddd;border-radius:10px;padding:12px;height:280px;overflow:auto;background:#fafafa}
+.msg{margin:8px 0;padding:8px 10px;border-radius:8px;max-width:92%}
 .bot{background:#eee}
-.user{background:#111;color:#fff;margin-left:auto}
+.user{background:#111;color:#fff;margin-left:auto;text-align:right}
 .row{display:flex;gap:8px;margin-top:10px}
 input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{padding:10px 14px;border-radius:20px;border:1px solid #111;background:#fff;cursor:pointer}
+.tab.on{background:#111;color:#fff}
+.hint{font-size:13px;color:#666}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:13px;border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 10px;cursor:pointer}
+.meta{font-size:14px;color:#444}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Missed calls → booked jobs</h1>
-<p>Live demo block from the 10k factory. Drop this on any existing site.</p>
+<p>Pick a business type. Each tab is the same block, re-skinned for that niche.</p>
+<div class="tabs" id="tabs"></div>
 <div class="card">
-<h3>Book in 30 seconds</h3>
-<p>Phone: (818) 555-0134 · Open Mon–Sat 8am–6pm</p>
-<a class="btn" href="#chat">Start chat</a>
+<h3 id="bname">—</h3>
+<p class="meta" id="bmeta">—</p>
+<p class="hint" id="bangle">—</p>
 </div>
 <div class="card">
-<div id="chat"><div class="msg bot">Hi! What service do you need? (repair / cleaning / quote)</div></div>
+<div id="chat"></div>
+<div class="chips" id="chips"></div>
 <div class="row"><input id="in" placeholder="Type here…"><button class="btn" onclick="send()">Send</button></div>
 </div>
-<div class="card"><h3>Reviews on autopilot</h3><p>After each job we text a direct Google review link.</p></div>
+<div class="card"><h3>Reviews on autopilot</h3><p id="brev">After each job we text a direct Google review link.</p></div>
+<p class="hint">Demo only — no real booking. For a client this forwards to their phone + calendar + Google profile.</p>
 </div>
 <script>
-const c=document.getElementById('chat'),i=document.getElementById('in');
-function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;c.appendChild(d);c.scrollTop=9999}
-function send(){const v=i.value.trim();if(!v)return;add(v,'user');i.value='';
-setTimeout(()=>{const l=v.toLowerCase();
-if(l.includes('price')||l.includes('quote'))add('Most jobs run $150–$400. Want me to book a free estimate? Reply YES + your name.','bot');
-else if(l.includes('book')||l.includes('yes'))add('Great — what day works? We have Mon–Sat openings.','bot');
-else add('Got it. A human confirms within 15 min in business hours. Leave your name + phone and we will lock it in.','bot')},400)}
-i.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+const V={
+auto:{label:"Auto Repair",name:"Demo Auto — like Paul's Automotive",meta:"Phone: (818) 783-3997 · Mon–Sat 8am–6pm · 5146 Van Nuys Blvd",angle:"Wins: after-hours quote + brake/oil FAQs turn into booked bays.",greet:"Hi! Need a repair, oil change, or a quote? (try: brake price / open saturday?)",chips:["brake price?","open saturday?","need oil change"],rev:"After each repair we text a direct Google review link.",
+rules:[["brake","Brake jobs here run $250–$450 with free inspection. Want me to hold a bay? Reply YES + your name + car."],
+["oil","Oil change is $79–$119, about 45 min. Want tomorrow morning? Reply YES + your name."],
+["saturday|open|hour","Open Mon–Sat 8am–6pm. Sundays closed — leave your name + phone and we confirm first thing."],
+["price|quote|cost","Most repairs land $150–$600. Send year/make + symptom and we price it tight."],
+["book|yes|schedule","Great — what day works? We hold Mon–Sat slots. Drop name + phone to lock it."]]},
+dental:{label:"Dental",name:"Demo Dental — like Riverside Dental",meta:"Phone: (818) 784-5889 · Mon–Fri 9am–5pm · Riverside Dr",angle:"Wins: insurance + new-patient FAQs turn into booked chairs.",greet:"Hi! New patient, cleaning, or tooth pain? (try: medi-cal? / cleaning price?)",chips:["do you take medi-cal?","cleaning price?","tooth hurts"],rev:"After each visit we text a direct Google review link.",
+rules:[["medi-cal|insurance","Yes — most PPOs plus Medi-Cal/Denti-Cal, with CareCredit. Bring your card, we verify in minutes. New-patient exam when?"],
+["cleaning|price|cost","Cleaning + exam runs $99–$199 without insurance. Want me to book you? Reply YES + your name."],
+["hurt|pain|emergency","Sorry — we hold same-day spots for pain. Call now or drop name + phone and we call back within 15 min in hours."],
+["book|yes|appointment","Great — mornings or afternoons better? Drop name + phone and we confirm."]]},
+hvac:{label:"Plumbing / HVAC",name:"Demo Home Services — like ServiStar",meta:"Phone: (818) 873-0613 · 24/7 dispatch · Riverside Dr",angle:"Wins: emergency triage + estimate booking, day or night.",greet:"Hi! Plumbing leak, no heat/AC, or estimate? (try: water heater / no AC?)",chips:["water heater leaking","no AC","estimate?"],rev:"After each job we text a direct Google review link.",
+rules:[["leak|water heater|flood","Shut the valve if you can — we run 24/7 dispatch. Tech can roll today. Drop address + phone for ETA."],
+["ac|heat|furnace|no air","No-cool calls jump the line in heat. Filter changed recently? Either way, drop address + phone for today's window."],
+["price|estimate|cost","Estimates are free on replacements. Most service calls $129–$349. Want a window today? Reply YES + address."],
+["book|yes|schedule","Got it — today or tomorrow better? Drop address + phone and dispatch confirms."]]},
+medspa:{label:"Med Spa",name:"Demo Med Spa — like Blue Medi Spa",meta:"Phone: (818) 783-3600 · Tue–Sat 10am–6pm · Ventura Blvd",angle:"Wins: treatment + price FAQs turn into consult bookings.",greet:"Hi! Botox, laser, or facial? (try: botox price / book consult?)",chips:["botox price?","book consult","laser for dark spots?"],rev:"After each visit we text a direct Google review link.",
+rules:[["botox|filler|price|cost","Botox runs ~$12–$15/unit, consult confirms units. Specials monthly. Want a free consult? Reply YES + your name."],
+["laser|spot|hair","Laser consult first — we check skin type, then quote. Tue–Sat openings. Want in this week?"],
+["facial|peel","Facials from $129. 45–60 min. Mornings or afternoons better?"],
+["book|yes|consult","Lovely — what day works? Drop name + phone and we lock your consult."]]}};
+const order=["auto","dental","hvac","medspa"];
+let cur="auto";
+const tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),chips=document.getElementById('chips'),input=document.getElementById('in');
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
+function render(){const v=V[cur];
+tabs.innerHTML="";order.forEach(k=>{const b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=()=>{cur=k;render()};tabs.appendChild(b)});
+document.getElementById('bname').textContent=v.name;
+document.getElementById('bmeta').textContent=v.meta;
+document.getElementById('bangle').textContent=v.angle;
+document.getElementById('brev').textContent=v.rev;
+chat.innerHTML="";add(v.greet,'bot');
+chips.innerHTML="";v.chips.forEach(c=>{const s=document.createElement('button');s.className='chip';s.textContent=c;s.onclick=()=>{input.value=c;send()};chips.appendChild(s)});}
+function send(){const txt=input.value.trim();if(!txt)return;add(txt,'user');input.value='';
+setTimeout(()=>{const l=txt.toLowerCase(),v=V[cur];
+for(const [pat,rep] of v.rules){if(new RegExp(pat,"i").test(l)){add(rep,'bot');return}}
+add('Got it — a human confirms within 15 min in business hours. Leave your name + phone and we lock it in.','bot')},400)}
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+render();
 </script>
 </body>
 </html>
