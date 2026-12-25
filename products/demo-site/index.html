@@ -22,6 +22,7 @@ input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ccc;fo
 .hint{font-size:13px;color:#666}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{font-size:13px;border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 10px;cursor:pointer}
+.chip.slot{border-color:#2d7d46;color:#2d7d46;font-weight:bold}
 .meta{font-size:14px;color:#444}
 .banner{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:10px;font-size:13px}
 .sim{background:#eef4ff;border:1px solid #9db8e8;border-radius:8px;padding:10px;font-size:13px}
@@ -30,6 +31,12 @@ input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ccc;fo
 .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px}
 .requested{background:#fff3cd}.confirmed{background:#d4edda}
 .mono{font-family:ui-monospace,monospace;font-size:12px}
+.slotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slotbtn{padding:10px 6px;border-radius:8px;border:1px solid #2d7d46;background:#fff;cursor:pointer;font-size:13px}
+.slotbtn small{display:block;color:#666;font-size:11px}
+.slotbtn.taken{border-color:#ccc;color:#999;background:#f5f5f5;cursor:default;text-decoration:line-through}
+.sms{border:1px solid #111;border-radius:14px;padding:12px;font-size:14px;background:#fff;margin:8px 0}
+.sms .from{font-size:12px;color:#666;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
 </style>
@@ -38,7 +45,7 @@ th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
 <div class="wrap">
 <h1>Missed calls → booked jobs</h1>
 <p class="banner">Illustrative concept demo — example answers and prices, not the real businesses' data. Not affiliated with the shops named. For look-and-feel only.</p>
-<p class="sim"><b>SIMULATION.</b> Bookings below are stored only in this browser and marked illustrative. A production install would forward confirmed bookings to the business's real phone/calendar/CRM.</p>
+<p class="sim"><b>SIMULATION.</b> The calendar, bookings, and owner texts below live only in this browser. A production install would forward confirmed bookings to the business's real phone/calendar/CRM.</p>
 <p>Pick a business type. Each tab is the same block, re-skinned for that niche.</p>
 <div class="tabs" id="tabs"></div>
 <div class="card">
@@ -52,11 +59,20 @@ th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
 <div id="chat"></div>
 <div class="chips" id="chips"></div>
 <div class="row"><input id="in" placeholder="Type here…"><button class="btn" id="sendBtn">Send</button></div>
-<p class="hint">Tip: tap a question, then tap <b>book it</b> — the bot takes your name, number and slot, then the owner confirmation receipt appears below.</p>
+<p class="hint">Tip: tap a question, then tap <b>book it</b> — the bot offers real open slots from the calendar below.</p>
 </div>
 <div id="receiptSlot"></div>
 <div class="card">
-<h3>Simulated calendar <span class="hint">(this browser only)</span></h3>
+<h3>Live business calendar <span class="hint">(simulated — tap a green slot)</span></h3>
+<div class="slotgrid" id="slotgrid"></div>
+<p class="hint">Green = open. Struck-through = already booked (fictional). Same calendar the bot reads.</p>
+</div>
+<div class="card">
+<h3>Owner phone — live notifications <span class="hint">(simulated SMS)</span></h3>
+<div id="ownerFeed"><p class="hint">No notifications yet. The owner watches bookings land here, on this same page.</p></div>
+</div>
+<div class="card">
+<h3>Confirmed bookings</h3>
 <div id="cal"><p class="hint">No bookings yet — book through the chat above.</p></div>
 <div class="row"><button class="btn sec" id="resetBtn">Reset demo</button></div>
 </div>
@@ -88,13 +104,20 @@ rules:[["botox|filler|price|cost","Botox runs ~$12–$15/unit, consult confirms 
 ["laser|spot|hair","Laser consult first — we check skin type, then quote. Tap book it."],
 ["facial|peel","Facials from $129. 45–60 min. Tap book it — mornings or afternoons?"]]}};
 var order=["auto","dental","hvac","medspa"];
+var TIMES=["9:00 AM","10:30 AM","1:00 PM","3:30 PM"];
 var cur="auto";
-var flow=null; // {step:'name'|'phone'|'slot', name, phone, service}
+var flow=null; // {step:'name'|'phone'|'slot', name, phone, service, preslot}
 var KEY="k10demo.v1";
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{seq:0,reqs:[]}}catch(e){return{seq:0,reqs:[]}}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.seq!=null&&s.reqs&&s.cal)return s}catch(e){}return{seq:0,reqs:[],notes:[],cal:{}}}
 function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function txn(seq){return"TXN-"+new Date().getFullYear()+"-"+String(seq).padStart(4,"0")}
+function bizKey(){return cur+":"+V[cur].biz}
+function dayNames(){var out=[],d=new Date(),wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];for(var i=1;i<=3;i++){var t=new Date(d.getTime()+i*864e5);out.push(wd[t.getDay()])}return out}
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return Math.abs(h)}
+function ensureCal(st){var k=bizKey();if(st.cal[k])return st.cal[k];
+var grid={};dayNames().forEach(function(d){TIMES.forEach(function(tm){var label=d+" "+tm;grid[label]=(hash(k+label)%3===0)?"SEED (fictional)":null})});st.cal[k]=grid;return grid}
+function openSlots(st){var g=ensureCal(st),out=[];for(var s in g){if(!g[s])out.push(s)}return out.sort()}
 var tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),chips=document.getElementById('chips'),input=document.getElementById('in');
 function add(t,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
 function biz(){return B[cur][V[cur].biz]}
@@ -110,19 +133,20 @@ document.getElementById('bangle').textContent=v.angle;
 document.getElementById('brev').textContent=v.rev;
 chat.innerHTML="";add(v.greet,'bot');
 chips.innerHTML="";v.chips.forEach(function(c){var s=document.createElement('button');s.className='chip';s.textContent=c;s.onclick=function(){input.value=c;send()};chips.appendChild(s)});
-flow=null;renderReceipt();renderCal()}
+flow=null;renderAll()}
+function renderAll(){renderReceipt();renderSlots();renderFeed();renderCal()}
 function faq(txt){var l=txt.toLowerCase(),v=V[cur];
 for(var i=0;i<v.rules.length;i++){if(new RegExp(v.rules[i][0],"i").test(l))return v.rules[i][1]}
 return"Got it — ask about prices, hours, or tap book it and I'll lock in a slot."}
-function isBook(txt){return/\b(book|yes|schedule|appointment|consult|reserve|lock)/i.test(txt)}
+function isBook(txt){return/\b(book|yes|schedule|appointment|consult|reserve|lock|hold)\b/i.test(txt)}
 function send(){var txt=input.value.trim();if(!txt)return;add(txt,'user');input.value='';
 setTimeout(function(){
 if(flow){bookingStep(txt);return}
-if(isBook(txt)){startBooking(txt);return}
+if(isBook(txt)){startBooking(txt,null);return}
 add(faq(txt),'bot')},350)}
-function startBooking(txt){flow={step:'name',name:'',phone:'',service:guessService(txt)};
+function startBooking(txt,preslot){flow={step:'name',name:'',phone:'',service:guessService(txt),preslot:preslot||null};
 add("Great — let's lock it in at "+biz()[0]+". What's your name?",'bot')}
-function guessService(txt){var l=txt.toLowerCase();
+function guessService(txt){var l=(txt||"").toLowerCase();
 if(/brake|oil|repair|car/.test(l))return"auto service";
 if(/clean|tooth|pain|dental/.test(l))return"dental visit";
 if(/leak|water|ac|heat|furnace/.test(l))return"home service call";
@@ -130,30 +154,63 @@ if(/botox|laser|facial|filler|peel/.test(l))return"med spa consult";
 return"general visit"}
 function bookingStep(txt){
 if(flow.step==='name'){flow.name=txt;flow.step='phone';add("Thanks "+txt+" — what phone number should we confirm on? (fictional is fine for this demo)",'bot');return}
-if(flow.step==='phone'){flow.phone=txt;flow.step='slot';add("And what day/time works for you? (e.g. Tue 10am)",'bot');return}
-if(flow.step==='slot'){completeBooking(txt);return}}
-function completeBooking(slot){var st=load();st.seq+=1;
+if(flow.step==='phone'){flow.phone=txt;flow.step='slot';askSlot();return}
+if(flow.step==='slot'){tryBookSlot(txt);return}}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,"")}
+function matchSlot(txt){var t=norm(txt);var st=load(),g=ensureCal(st);
+var days=["mon","tue","wed","thu","fri","sat","sun"];
+var day=null,hour=null;
+for(var i=0;i<days.length;i++){if(t.indexOf(days[i])>=0){day=days[i]}}
+var m=txt.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);if(m){hour=parseInt(m[1],10)%12;if(/pm/i.test(m[3]))hour+=12}
+var cands=[];
+for(var s in g){var n=norm(s);var okD=!day||n.indexOf(day)>=0;var sm=s.match(/(\d{1,2}):(\d{2})\s(AM|PM)/);var h24=0;if(sm){h24=parseInt(sm[1],10)%12;if(sm[3]==="PM")h24+=12}
+var okH=!hour||h24===hour;
+if(okD&&okH)cands.push(s)}
+return cands.length?cands[0]:null}
+function askSlot(){var st=load(),open=openSlots(st).slice(0,3);
+add("Here are real open slots on our calendar — tap one or type a day/time:",'bot');
+chips.innerHTML="";open.forEach(function(s){var c=document.createElement('button');c.className='chip slot';c.textContent=s;c.onclick=function(){input.value=s;send()};chips.appendChild(c)})}
+function tryBookSlot(txt){var st=load(),label=matchSlot(txt);
+if(!label){add("I couldn't match '"+txt+"' to a calendar slot — tap a green slot above or one of these:",'bot');suggestAlt(st);return}
+if(ensureCal(st)[label]){add("That slot ("+label+") was just taken — grabbing you the next best:",'bot');suggestAlt(st);return}
+bookIt(st,label)}
+function suggestAlt(st){var open=openSlots(st).slice(0,2);
+chips.innerHTML="";open.forEach(function(s){var c=document.createElement('button');c.className='chip slot';c.textContent=s;c.onclick=function(){input.value=s;send()};chips.appendChild(c)});
+if(!open.length)add("We're fully booked the next 3 days in this demo — try Reset demo.",'bot')}
+function bookIt(st,label){st.seq+=1;
 var r={id:txn(st.seq),created:new Date().toISOString(),updated:new Date().toISOString(),
-vertical:cur,business:biz()[0],customer:flow.name,phone:flow.phone,service:flow.service,slot:slot,status:"requested",confirmedSlot:null};
-st.reqs.push(r);save(st);flow=null;
-add("Request "+r.id+" sent to "+r.business+"… waiting on the owner.",'bot');renderReceipt();renderCal();
-setTimeout(function(){var s2=load();var rec=null;for(var i=0;i<s2.reqs.length;i++){if(s2.reqs[i].id===r.id){rec=s2.reqs[i]}}
-if(!rec)return;rec.status="confirmed";rec.confirmedSlot=slot;rec.updated=new Date().toISOString();save(s2);
-add("Owner confirmed! "+rec.id+" → "+slot+". Your receipt is below.",'bot');renderReceipt();renderCal()},1600)}
+vertical:cur,business:biz()[0],customer:flow.name,phone:flow.phone,service:flow.service,slot:label,status:"requested",confirmedSlot:null};
+st.reqs.push(r);ensureCal(st)[label]="HOLD "+r.id;save(st);
+var fname=flow.name;flow=null;
+add("Request "+r.id+" for "+label+" sent to "+r.business+"… rechecking the calendar.",'bot');renderAll();
+setTimeout(function(){var s2=load();var rec=null;for(var i=0;i<s2.reqs.length;i++){if(s2.reqs[i].id===r.id)rec=s2.reqs[i]}
+if(!rec)return;rec.status="confirmed";rec.confirmedSlot=label;rec.updated=new Date().toISOString();
+s2.notes.unshift({id:r.id,time:new Date().toISOString(),text:"🔔 NEW BOOKING "+r.id+": "+rec.customer+" ("+rec.phone+") — "+rec.service+" — "+label+" at "+rec.business});save(s2);
+add("Owner confirmed! "+rec.id+" → "+label+". Receipt + owner text below.",'bot');renderAll()},1400)}
 function latest(){var st=load();return st.reqs.length?st.reqs[st.reqs.length-1]:null}
 function renderReceipt(){var slot=document.getElementById('receiptSlot');var r=latest();
 if(!r){slot.innerHTML="";return}
-slot.innerHTML='<div class="card receipt"><h3>'+(r.status==="confirmed"?"✅ Booking confirmed":"⏳ Request sent — waiting on owner")+'</h3>'
+slot.innerHTML='<div class="card receipt"><h3>'+(r.status==="confirmed"?"✅ Booking confirmed":"⏳ Request sent — rechecking calendar…")+'</h3>'
 +'<p><b>'+esc(r.business)+'</b><br><span class="mono">'+esc(r.id)+' · '+esc(r.created)+'</span></p>'
 +'<p>Name: '+esc(r.customer)+'<br>Phone: '+esc(r.phone)+' (fictional demo data)<br>Service: '+esc(r.service)+'<br>Requested: '+esc(r.slot)
 +(r.confirmedSlot?'<br><b>Owner-confirmed slot: '+esc(r.confirmedSlot)+'</b>':'')
 +'<br>Status: <span class="pill '+r.status+'">'+r.status+'</span></p>'
 +'<p class="hint">SIMULATED receipt — read back from the shared booking record, nothing really booked or sent.</p></div>'}
-function renderCal(){var st=load();var c=[];for(var i=0;i<st.reqs.length;i++){if(st.reqs[i].status==="confirmed"){c.push(st.reqs[i])}}
+function renderSlots(){var st=load(),g=ensureCal(st),grid=document.getElementById('slotgrid');save(st);grid.innerHTML="";
+Object.keys(g).sort().forEach(function(label){var taken=!!g[label];var b=document.createElement('button');
+b.className='slotbtn'+(taken?' taken':'');b.innerHTML=esc(label)+(taken?'<small>booked</small>':'<small>open — tap</small>');
+if(!taken)b.onclick=function(){
+if(flow&&flow.step==='slot'){input.value=label;send()}
+else if(!flow){startBooking(label,label)}
+else{input.value=label;send()}};
+grid.appendChild(b)})}
+function renderFeed(){var st=load(),feed=document.getElementById('ownerFeed');
+feed.innerHTML=st.notes.length?st.notes.map(function(n){return'<div class="sms"><div class="from">SIMULATED owner SMS · '+esc(n.time)+'</div>'+esc(n.text)+'</div>'}).join(""):"<p class='hint'>No notifications yet. The owner watches bookings land here, on this same page.</p>"}
+function renderCal(){var st=load(),c=[];for(var i=0;i<st.reqs.length;i++){if(st.reqs[i].status==="confirmed")c.push(st.reqs[i])}
 document.getElementById('cal').innerHTML=c.length?("<table><tr><th>ID</th><th>Business</th><th>Customer</th><th>Confirmed slot</th></tr>"+c.map(function(r){return"<tr><td class='mono'>"+esc(r.id)+"</td><td>"+esc(r.business)+"</td><td>"+esc(r.customer)+"</td><td>"+esc(r.confirmedSlot)+"</td></tr>"}).join("")+"</table>"):"<p class='hint'>No bookings yet — book through the chat above.</p>"}
 document.getElementById('sendBtn').onclick=send;
 input.addEventListener('keydown',function(e){if(e.key==='Enter')send()});
-document.getElementById('resetBtn').onclick=function(){localStorage.removeItem(KEY);flow=null;render();add("Demo reset — all simulated bookings cleared.",'bot')};
+document.getElementById('resetBtn').onclick=function(){localStorage.removeItem(KEY);flow=null;render();add("Demo reset — calendar reseeds, all simulated bookings cleared.",'bot')};
 render();
 </script>
 </body>
