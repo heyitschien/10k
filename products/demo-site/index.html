@@ -3,134 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo — End-to-end booking simulation (illustrative)</title>
+<title>Demo — AI Front Desk by Niche</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f6f5f1;color:#222}
-.wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
 .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin:16px 0}
-.btn{background:#111;color:#fff;padding:12px 18px;border-radius:8px;border:0;cursor:pointer}
+.btn{display:inline-block;background:#111;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
 .btn.sec{background:#fff;color:#111;border:1px solid #111}
-.btn:disabled{opacity:.45;cursor:default}
-#chat{border:1px solid #ddd;border-radius:10px;padding:12px;height:260px;overflow:auto;background:#fafafa}
+#chat{border:1px solid #ddd;border-radius:10px;padding:12px;height:280px;overflow:auto;background:#fafafa}
 .msg{margin:8px 0;padding:8px 10px;border-radius:8px;max-width:92%;font-size:14px}
 .bot{background:#eee}
 .user{background:#111;color:#fff;margin-left:auto;text-align:right}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-input,select{flex:1;min-width:140px;padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px}
+.row{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .tab{padding:10px 14px;border-radius:20px;border:1px solid #111;background:#fff;cursor:pointer}
 .tab.on{background:#111;color:#fff}
 .hint{font-size:13px;color:#666}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:13px;border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 10px;cursor:pointer}
 .meta{font-size:14px;color:#444}
 .banner{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:10px;font-size:13px}
 .sim{background:#eef4ff;border:1px solid #9db8e8;border-radius:8px;padding:10px;font-size:13px}
+.receipt{border:2px solid #2d7d46;border-radius:12px;padding:14px;background:#f4faf5;font-size:14px}
+.receipt h3{margin:0 0 8px;color:#2d7d46}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px}
+.requested{background:#fff3cd}.confirmed{background:#d4edda}
+.mono{font-family:ui-monospace,monospace;font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
-.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px}
-.requested{background:#fff3cd}.confirmed{background:#d4edda}.declined{background:#f8d7da}
-.viewtabs{display:flex;gap:8px;margin:12px 0}
-.grid2{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
-.mono{font-family:ui-monospace,monospace;font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Missed calls → booked jobs</h1>
-<div class="banner">Illustrative concept demo — example answers and prices, not the real businesses' data. Not affiliated with the shops named. For look-and-feel only.</div>
-<p></p>
-<div class="sim"><b>SIMULATION — not production.</b> Requests live only in this browser (localStorage). Nothing is sent, booked, or charged. Fictional customer data only. A production integration would forward confirmed bookings to the business's real phone/calendar/CRM.</div>
-
-<div class="viewtabs">
-<button class="tab on" id="vCustomer">Customer view</button>
-<button class="tab" id="vOwner">Owner dashboard <span id="badge"></span></button>
-</div>
-
-<div id="paneCustomer">
-<p class="hint">Industry tab (deterministic FAQ answers, same block re-skinned):</p>
+<p class="banner">Illustrative concept demo — example answers and prices, not the real businesses' data. Not affiliated with the shops named. For look-and-feel only.</p>
+<p class="sim"><b>SIMULATION.</b> Bookings below are stored only in this browser and marked illustrative. A production install would forward confirmed bookings to the business's real phone/calendar/CRM.</p>
+<p>Pick a business type. Each tab is the same block, re-skinned for that niche.</p>
 <div class="tabs" id="tabs"></div>
 <div class="card">
-<label class="hint" for="biz">Preview as (illustrative business name):</label>
+<label class="hint" for="biz">Preview as:</label>
 <select id="biz" style="width:100%;padding:10px;border-radius:8px;margin:8px 0"></select>
 <h3 id="bname">—</h3>
 <p class="meta" id="bmeta">—</p>
 <p class="hint" id="bangle">—</p>
 </div>
 <div class="card">
-<h3>Ask + request an appointment</h3>
 <div id="chat"></div>
-<div class="row"><input id="in" placeholder="Ask a question or type: book Tue 10am"><button class="btn" id="sendBtn">Send</button></div>
-<div class="grid2" style="margin-top:12px">
-<div><label class="hint">Name (fictional)</label><input id="fName" placeholder="e.g. Alex Rivera"></div>
-<div><label class="hint">Phone (fictional)</label><input id="fPhone" placeholder="e.g. 555-0100"></div>
-<div><label class="hint">Service</label><input id="fService" placeholder="e.g. brake inspection"></div>
-<div><label class="hint">Preferred slot</label><input id="fSlot" placeholder="e.g. Tue 10am"></div>
+<div class="chips" id="chips"></div>
+<div class="row"><input id="in" placeholder="Type here…"><button class="btn" id="sendBtn">Send</button></div>
+<p class="hint">Tip: tap a question, then tap <b>book it</b> — the bot takes your name, number and slot, then the owner confirmation receipt appears below.</p>
 </div>
-<div class="row"><button class="btn" id="reqBtn">Submit appointment request</button></div>
-<p class="hint">Submit writes a real record to shared demo state (localStorage). Open the Owner dashboard to approve it — the confirmation appears back here.</p>
-<div id="myReq"></div>
-</div>
-<div class="card"><h3>My confirmations + simulated calendar</h3><div id="cal"></div></div>
-</div>
-
-<div id="paneOwner" style="display:none">
+<div id="receiptSlot"></div>
 <div class="card">
-<h3>Live requests (shared state)</h3>
-<p class="hint">Same-browser shared state via localStorage key <span class="mono">k10demo.v1</span>. Approve or decline — status syncs back to the customer view.</p>
-<div class="row">
-<button class="btn sec" id="refreshBtn">Refresh</button>
-<button class="btn sec" id="resetBtn">Reset demo state</button>
+<h3>Simulated calendar <span class="hint">(this browser only)</span></h3>
+<div id="cal"><p class="hint">No bookings yet — book through the chat above.</p></div>
+<div class="row"><button class="btn sec" id="resetBtn">Reset demo</button></div>
 </div>
-<p></p>
-<div id="reqList"></div>
-</div>
-</div>
-
-<div class="card"><h3>Reviews on autopilot (simulated)</h3><p class="hint" id="brev">After each job we text a direct Google review link.</p></div>
+<div class="card"><h3>Reviews on autopilot</h3><p id="brev">After each job we text a direct Google review link.</p></div>
+<p class="hint">Demo only — no real booking. For a client this forwards to their phone + calendar + Google profile.</p>
 </div>
 <script>
-const B={
-auto:[["Example Auto — inspired by Paul's Automotive","Illustrative · 5146 Van Nuys Blvd"],["Example Auto 2 — inspired by Sherman Oaks Exclusive","Illustrative · 4601 Van Nuys Blvd"],["Example Auto 3 — inspired by Sherman Oaks Auto Center","Illustrative · Van Nuys Blvd"]],
-dental:[["Example Dental — inspired by Riverside Dental","Illustrative · Riverside Dr"],["Example Dental 2 — inspired by Sherman Oaks Dental","Illustrative · Van Nuys Blvd"],["Example Dental 3 — inspired by Green Dental","Illustrative · Burbank Blvd"]],
-hvac:[["Example Home Services — inspired by ServiStar","Illustrative · Riverside Dr"],["Example Home Services 2 — inspired by Kilowatt","Illustrative · Sepulveda Blvd"]],
-medspa:[["Example Med Spa — inspired by Blue Medi Spa","Illustrative · Ventura Blvd"],["Example Med Spa 2 — inspired by Cosmetic Injectables","Illustrative · Ventura Blvd"]]};
-const V={
-auto:{label:"Auto Repair",biz:0,angle:"Wins: after-hours quote + brake/oil FAQs turn into booked bays.",greet:"Hi! Repair, oil, or quote? Try: brake price / open saturday / book Tue 10am",rev:"After each repair we text a direct Google review link.",rules:[["brake","Example: brake jobs $250–$450 with free inspection. To request a slot, fill the form below."],["oil","Example: oil $79–$119, ~45 min. Fill the form to request tomorrow AM."],["saturday|open|hour","Example hours: Mon–Sat 8am–6pm. Requests welcome anytime; owner confirms."],["price|quote|cost","Example range $150–$600. Send the symptom + fill the request form."],["book|request|tue|wed|thu|mon|fri|sat|10am|2pm|morning","To book, fill name + fictional phone + service + slot below and hit Submit."] ]},
-dental:{label:"Dental",biz:0,angle:"Wins: insurance + new-patient FAQs turn into booked chairs.",greet:"Hi! Cleaning, tooth pain, or new patient? Try: medi-cal / cleaning price / book Tue 10am",rev:"After each visit we text a direct Google review link.",rules:[["medi-cal|insurance","Example: most PPOs + Medi-Cal accepted (illustrative). Fill the form to request a visit."],["cleaning|price|cost","Example: cleaning + exam $99–$199 (illustrative). Fill the form to request."],["hurt|pain|emergency","Example: same-day pain slots held. Fill the form now; owner confirms."],["book|request|mon|tue|wed|thu|fri|10am|morning|afternoon","Fill name + fictional phone + service + slot below and hit Submit."] ]},
-hvac:{label:"Plumbing / HVAC",biz:0,angle:"Wins: emergency triage + estimate booking, day or night.",greet:"Hi! Leak, no heat/AC, or estimate? Try: water heater / no AC / book today",rev:"After each job we text a direct Google review link.",rules:[["leak|water heater|flood","Example: 24/7 dispatch (simulated). Fill the form with address in service field."],["ac|heat|furnace|no air","Example: no-cool jumps the line (simulated). Fill the form for today's window."],["price|estimate|cost","Example: service calls $129–$349 (illustrative). Fill the form to request."],["book|request|today|tomorrow","Fill the form below and hit Submit — owner confirms the window."] ]},
-medspa:{label:"Med Spa",biz:0,angle:"Wins: treatment + price FAQs turn into consult bookings.",greet:"Hi! Botox, laser, or facial? Try: botox price / book consult",rev:"After each visit we text a direct Google review link.",rules:[["botox|filler|price|cost","Example: ~$12–$15/unit, consult confirms (illustrative). Fill the form for a free consult request."],["laser|spot|hair","Example: consult first, skin-type check (illustrative). Fill the form."],["facial|peel","Example: facials from $129 (illustrative). Fill the form."],["book|consult|request","Fill name + fictional phone + service + slot below and hit Submit."] ]}};
-const order=["auto","dental","hvac","medspa"];
-let cur="auto";
-const KEY="k10demo.v1";
+var B={
+auto:[["Paul's Automotive Service Center","(818) 783-3997 · 5146 Van Nuys Blvd · Mon–Sat 8am–6pm"],["Sherman Oaks Exclusive","(818) 986-1130 · 4601 Van Nuys Blvd · Mon–Sat 8am–6pm"],["Sherman Oaks Auto Center","(818) 906-0656 · Van Nuys Blvd · Mon–Sat 8am–6pm"]],
+dental:[["Riverside Dental","(818) 784-5889 · 12926 Riverside Dr · Mon–Fri 9am–5pm"],["Sherman Oaks Dental","(818) 781-3411 · 4849 Van Nuys Blvd · Mon–Fri 9am–5pm"],["Green Dental & Orthodontics","(818) 782-9500 · 14401 Burbank Blvd · Mon–Fri 9am–5pm"]],
+hvac:[["ServiStar Plumbing and HVAC","(818) 873-0613 · 13351 Riverside Dr · 24/7 dispatch"],["Kilowatt Heating, Air & Electric","(818) 514-4959 · 4925 Sepulveda Blvd · 24/7 dispatch"]],
+medspa:[["Blue Medi Spa","(818) 783-3600 · 14622 Ventura Blvd · Tue–Sat 10am–6pm"],["Cosmetic Injectables Center","(818) 322-0122 · 14460 Ventura Blvd · Tue–Sat 10am–6pm"]]};
+var V={
+auto:{label:"Auto Repair",biz:0,angle:"Wins: after-hours quote + brake/oil FAQs turn into booked bays.",greet:"Hi! Need a repair, oil change, or a quote? (try: brake price / open saturday / book it)",chips:["brake price?","open saturday?","need oil change","book it"],rev:"After each repair we text a direct Google review link.",
+rules:[["brake","Brake jobs here run $250–$450 with free inspection. Want me to hold a bay? Tap book it."],
+["oil","Oil change is $79–$119, about 45 min. Tap book it and I'll grab you a morning slot."],
+["saturday|open|hour","Open Mon–Sat 8am–6pm. Sundays closed. Tap book it and you're first in line Monday."],
+["price|quote|cost","Most repairs land $150–$600. Tell me year/make + symptom — or tap book it for a free inspection."]]},
+dental:{label:"Dental",biz:0,angle:"Wins: insurance + new-patient FAQs turn into booked chairs.",greet:"Hi! New patient, cleaning, or tooth pain? (try: medi-cal? / cleaning price? / book it)",chips:["do you take medi-cal?","cleaning price?","tooth hurts","book it"],rev:"After each visit we text a direct Google review link.",
+rules:[["medi-cal|insurance","Yes — most PPOs plus Medi-Cal/Denti-Cal, with CareCredit. Tap book it and pick a day."],
+["cleaning|price|cost","Cleaning + exam runs $99–$199 without insurance. Tap book it — mornings or afternoons?"],
+["hurt|pain|emergency","Sorry — we hold same-day spots for pain. Tap book it now and we fit you in."]]},
+hvac:{label:"Plumbing / HVAC",biz:0,angle:"Wins: emergency triage + estimate booking, day or night.",greet:"Hi! Plumbing leak, no heat/AC, or estimate? (try: water heater / no AC / book it)",chips:["water heater leaking","no AC","estimate?","book it"],rev:"After each job we text a direct Google review link.",
+rules:[["leak|water heater|flood","Shut the valve if you can — we run 24/7 dispatch. Tap book it for today's window."],
+["ac|heat|furnace|no air","No-cool calls jump the line in heat. Tap book it — tech can roll today."],
+["price|estimate|cost","Estimates are free on replacements. Most service calls $129–$349. Tap book it."]]},
+medspa:{label:"Med Spa",biz:0,angle:"Wins: treatment + price FAQs turn into consult bookings.",greet:"Hi! Botox, laser, or facial? (try: botox price / book it)",chips:["botox price?","book consult","laser for dark spots?","book it"],rev:"After each visit we text a direct Google review link.",
+rules:[["botox|filler|price|cost","Botox runs ~$12–$15/unit, consult confirms units. Specials monthly. Tap book it for a free consult."],
+["laser|spot|hair","Laser consult first — we check skin type, then quote. Tap book it."],
+["facial|peel","Facials from $129. 45–60 min. Tap book it — mornings or afternoons?"]]}};
+var order=["auto","dental","hvac","medspa"];
+var cur="auto";
+var flow=null; // {step:'name'|'phone'|'slot', name, phone, service}
+var KEY="k10demo.v1";
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{seq:0,reqs:[]}}catch(e){return{seq:0,reqs:[]}}}
 function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function txn(seq){return"TXN-"+new Date().getFullYear()+"-"+String(seq).padStart(4,"0")}
-function now(){return new Date().toISOString()}
-const tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),input=document.getElementById('in');
-function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
-function renderTabs(){const v=V[cur];tabs.innerHTML="";order.forEach(k=>{const b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=()=>{cur=k;renderBiz();renderChat()};tabs.appendChild(b)});
-const sel=document.getElementById('biz');sel.innerHTML="";B[cur].forEach((bb,i)=>{const o=document.createElement('option');o.value=i;o.textContent=bb[0];sel.appendChild(o)});sel.value=v.biz;sel.onchange=()=>{V[cur].biz=+sel.value;renderBiz()};
-const biz=B[cur][v.biz];document.getElementById('bname').textContent=biz[0];document.getElementById('bmeta').textContent=biz[1];document.getElementById('bangle').textContent=v.angle;document.getElementById('brev').textContent=v.rev}
-function renderBiz(){renderTabs()}
-function renderChat(){const v=V[cur];chat.innerHTML="";add(v.greet,'bot');renderMy();renderCal()}
-function faq(q){const v=V[cur],l=q.toLowerCase();for(const r of v.rules){if(new RegExp(r[0],"i").test(l))return r[1]}return"Got it — fill the request form below and the (simulated) owner confirms. Nothing is really sent."}
-function sendMsg(){const t=input.value.trim();if(!t)return;add(t,'user');input.value='';setTimeout(()=>add(faq(t),'bot'),250)}
-document.getElementById('sendBtn').onclick=sendMsg;input.addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
-document.getElementById('reqBtn').onclick=function(){const n=document.getElementById('fName').value.trim()||"Alex Rivera (fictional)",p=document.getElementById('fPhone').value.trim()||"555-0100 (fictional)",s=document.getElementById('fService').value.trim()||"general inquiry",slot=document.getElementById('fSlot').value.trim()||"next available";
-const st=load();st.seq+=1;const r={id:txn(st.seq),created:now(),updated:now(),vertical:cur,business:B[cur][V[cur].biz][0],customer:n,phone:p,service:s,slot:slot,status:"requested",confirmedSlot:null};st.reqs.push(r);save(st);add("Request "+r.id+" received — status: requested at "+r.created+". Watch here; the owner dashboard can approve it.",'bot');renderMy();renderCal();renderOwner()};
-function renderMy(){const st=load(),mine=st.reqs.slice(-3).reverse();document.getElementById('myReq').innerHTML=mine.length?("<h4>Your recent requests (shared state)</h4>"+mine.map(r=>'<p class="mono">'+esc(r.id)+' · '+esc(r.business)+' · '+esc(r.service)+' · '+esc(r.slot)+' → <span class="pill '+r.status+'">'+r.status+'</span>'+(r.confirmedSlot?'<br>Confirmed: '+esc(r.confirmedSlot)+' · updated '+esc(r.updated):'<br>updated '+esc(r.updated))+'</p>').join("")):"<p class='hint'>No requests yet in this browser.</p>"}
-function renderCal(){const st=load(),c=st.reqs.filter(r=>r.status==="confirmed");document.getElementById('cal').innerHTML=c.length?("<table><tr><th>ID</th><th>Business</th><th>Customer (fictional)</th><th>Confirmed slot</th></tr>"+c.map(r=>"<tr><td class='mono'>"+esc(r.id)+"</td><td>"+esc(r.business)+"</td><td>"+esc(r.customer)+"</td><td>"+esc(r.confirmedSlot)+"</td></tr>").join("")+"</table>"):"<p class='hint'>Simulated calendar is empty — approve a request in the Owner dashboard.</p>"}
-function renderOwner(){const st=load();const pend=st.reqs.filter(r=>r.status==="requested").length;document.getElementById('badge').textContent=pend>0?'('+pend+' pending)':'';
-document.getElementById('reqList').innerHTML=st.reqs.length?st.reqs.slice().reverse().map(r=>'<div class="card" style="margin:8px 0"><p class="mono">'+esc(r.id)+' · '+esc(r.created)+'</p><p><b>'+esc(r.business)+'</b> ['+esc(r.vertical)+']<br>'+esc(r.customer)+' · '+esc(r.phone)+'<br>Service: '+esc(r.service)+'<br>Requested: '+esc(r.slot)+'<br>Status: <span class="pill '+r.status+'">'+r.status+'</span>'+(r.confirmedSlot?'<br>Confirmed slot: '+esc(r.confirmedSlot):"")+'<br><span class="hint">Updated: '+esc(r.updated)+'</span></p><div class="row"><input id="slot-'+r.id+'" placeholder="Confirm slot, e.g. Tue 10:30am" value="'+esc(r.slot)+'"><button class="btn" onclick="decide(\''+r.id+'\',\'confirmed\')">Approve + confirm</button><button class="btn sec" onclick="decide(\''+r.id+'\',\'declined\')">Decline</button></div></div>').join(""):"<p class='hint'>No requests yet. Submit one from the Customer view.</p>"}
-window.decide=function(id,status){const st=load(),r=st.reqs.find(x=>x.id===id);if(!r)return;const inp=document.getElementById('slot-'+id);r.confirmedSlot=status==="confirmed"?((inp&&inp.value.trim())||r.slot):null;r.status=status;r.updated=now();save(st);renderOwner();renderMy();renderCal();add(status==="confirmed"?("Confirmed! "+r.id+" → "+r.confirmedSlot+" at "+r.business+". (SIMULATED — nothing really booked.)"):("Update: "+r.id+" was declined by the (simulated) owner. Status visible to both sides."),'bot')};
-document.getElementById('refreshBtn').onclick=renderOwner;
-document.getElementById('resetBtn').onclick=function(){localStorage.removeItem(KEY);renderOwner();renderMy();renderCal();add("Demo state reset. All simulated requests cleared.",'bot')};
-document.getElementById('vCustomer').onclick=function(){document.getElementById('paneCustomer').style.display='block';document.getElementById('paneOwner').style.display='none';document.getElementById('vCustomer').classList.add('on');document.getElementById('vOwner').classList.remove('on')};
-document.getElementById('vOwner').onclick=function(){document.getElementById('paneOwner').style.display='block';document.getElementById('paneCustomer').style.display='none';document.getElementById('vOwner').classList.add('on');document.getElementById('vCustomer').classList.remove('on');renderOwner()};
-window.addEventListener('storage',function(e){if(e.key===KEY){renderOwner();renderMy();renderCal()}});
-setInterval(function(){renderOwner();renderMy();renderCal()},3000);
-renderTabs();renderChat();renderOwner();
+var tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),chips=document.getElementById('chips'),input=document.getElementById('in');
+function add(t,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
+function biz(){return B[cur][V[cur].biz]}
+function render(){var v=V[cur];
+tabs.innerHTML="";order.forEach(function(k){var b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=function(){cur=k;flow=null;render()};tabs.appendChild(b)});
+var sel=document.getElementById('biz');sel.innerHTML="";
+B[cur].forEach(function(bb,idx){var o=document.createElement('option');o.value=idx;o.textContent=bb[0];sel.appendChild(o)});
+sel.value=v.biz;sel.onchange=function(){V[cur].biz=+sel.value;flow=null;render()};
+var b=biz();
+document.getElementById('bname').textContent=b[0];
+document.getElementById('bmeta').textContent=b[1];
+document.getElementById('bangle').textContent=v.angle;
+document.getElementById('brev').textContent=v.rev;
+chat.innerHTML="";add(v.greet,'bot');
+chips.innerHTML="";v.chips.forEach(function(c){var s=document.createElement('button');s.className='chip';s.textContent=c;s.onclick=function(){input.value=c;send()};chips.appendChild(s)});
+flow=null;renderReceipt();renderCal()}
+function faq(txt){var l=txt.toLowerCase(),v=V[cur];
+for(var i=0;i<v.rules.length;i++){if(new RegExp(v.rules[i][0],"i").test(l))return v.rules[i][1]}
+return"Got it — ask about prices, hours, or tap book it and I'll lock in a slot."}
+function isBook(txt){return/\b(book|yes|schedule|appointment|consult|reserve|lock)/i.test(txt)}
+function send(){var txt=input.value.trim();if(!txt)return;add(txt,'user');input.value='';
+setTimeout(function(){
+if(flow){bookingStep(txt);return}
+if(isBook(txt)){startBooking(txt);return}
+add(faq(txt),'bot')},350)}
+function startBooking(txt){flow={step:'name',name:'',phone:'',service:guessService(txt)};
+add("Great — let's lock it in at "+biz()[0]+". What's your name?",'bot')}
+function guessService(txt){var l=txt.toLowerCase();
+if(/brake|oil|repair|car/.test(l))return"auto service";
+if(/clean|tooth|pain|dental/.test(l))return"dental visit";
+if(/leak|water|ac|heat|furnace/.test(l))return"home service call";
+if(/botox|laser|facial|filler|peel/.test(l))return"med spa consult";
+return"general visit"}
+function bookingStep(txt){
+if(flow.step==='name'){flow.name=txt;flow.step='phone';add("Thanks "+txt+" — what phone number should we confirm on? (fictional is fine for this demo)",'bot');return}
+if(flow.step==='phone'){flow.phone=txt;flow.step='slot';add("And what day/time works for you? (e.g. Tue 10am)",'bot');return}
+if(flow.step==='slot'){completeBooking(txt);return}}
+function completeBooking(slot){var st=load();st.seq+=1;
+var r={id:txn(st.seq),created:new Date().toISOString(),updated:new Date().toISOString(),
+vertical:cur,business:biz()[0],customer:flow.name,phone:flow.phone,service:flow.service,slot:slot,status:"requested",confirmedSlot:null};
+st.reqs.push(r);save(st);flow=null;
+add("Request "+r.id+" sent to "+r.business+"… waiting on the owner.",'bot');renderReceipt();renderCal();
+setTimeout(function(){var s2=load();var rec=null;for(var i=0;i<s2.reqs.length;i++){if(s2.reqs[i].id===r.id){rec=s2.reqs[i]}}
+if(!rec)return;rec.status="confirmed";rec.confirmedSlot=slot;rec.updated=new Date().toISOString();save(s2);
+add("Owner confirmed! "+rec.id+" → "+slot+". Your receipt is below.",'bot');renderReceipt();renderCal()},1600)}
+function latest(){var st=load();return st.reqs.length?st.reqs[st.reqs.length-1]:null}
+function renderReceipt(){var slot=document.getElementById('receiptSlot');var r=latest();
+if(!r){slot.innerHTML="";return}
+slot.innerHTML='<div class="card receipt"><h3>'+(r.status==="confirmed"?"✅ Booking confirmed":"⏳ Request sent — waiting on owner")+'</h3>'
++'<p><b>'+esc(r.business)+'</b><br><span class="mono">'+esc(r.id)+' · '+esc(r.created)+'</span></p>'
++'<p>Name: '+esc(r.customer)+'<br>Phone: '+esc(r.phone)+' (fictional demo data)<br>Service: '+esc(r.service)+'<br>Requested: '+esc(r.slot)
++(r.confirmedSlot?'<br><b>Owner-confirmed slot: '+esc(r.confirmedSlot)+'</b>':'')
++'<br>Status: <span class="pill '+r.status+'">'+r.status+'</span></p>'
++'<p class="hint">SIMULATED receipt — read back from the shared booking record, nothing really booked or sent.</p></div>'}
+function renderCal(){var st=load();var c=[];for(var i=0;i<st.reqs.length;i++){if(st.reqs[i].status==="confirmed"){c.push(st.reqs[i])}}
+document.getElementById('cal').innerHTML=c.length?("<table><tr><th>ID</th><th>Business</th><th>Customer</th><th>Confirmed slot</th></tr>"+c.map(function(r){return"<tr><td class='mono'>"+esc(r.id)+"</td><td>"+esc(r.business)+"</td><td>"+esc(r.customer)+"</td><td>"+esc(r.confirmedSlot)+"</td></tr>"}).join("")+"</table>"):"<p class='hint'>No bookings yet — book through the chat above.</p>"}
+document.getElementById('sendBtn').onclick=send;
+input.addEventListener('keydown',function(e){if(e.key==='Enter')send()});
+document.getElementById('resetBtn').onclick=function(){localStorage.removeItem(KEY);flow=null;render();add("Demo reset — all simulated bookings cleared.",'bot')};
+render();
 </script>
 </body>
 </html>
