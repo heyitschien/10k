@@ -17,6 +17,8 @@ const ok = (name, cond) => { checks.push(!!cond); if (!cond) console.log('FAIL:'
   await wait(300);
   ok('4 industry tabs', document.querySelectorAll('#tabs .tab').length === 4);
   ok('calendar grid renders 12 slots', document.querySelectorAll('#slotgrid .slotbtn').length === 12);
+  // CASE 0: FAQ topic carries into the booking as the service
+  say('brake price?'); await wait(600);
   // CASE 1: success via dynamic suggestion chip
   say('book it'); await wait(600);
   say('Alex Rivera'); await wait(600);
@@ -34,7 +36,9 @@ const ok = (name, cond) => { checks.push(!!cond); if (!cond) console.log('FAIL:'
   ok('chat confirms', t('chat').includes('Owner confirmed!'));
   ok('receipt shows txn+slot', t('receiptSlot').includes(id1) && t('receiptSlot').includes(pick));
   ok('calendar lists booking', t('cal').includes(id1));
-  ok('owner SMS has name+service+time+id', t('ownerFeed').includes('Alex Rivera') && t('ownerFeed').includes(id1) && t('ownerFeed').includes(pick) && t('ownerFeed').includes('general visit'));
+  ok('owner SMS has name+service+time+id', t('ownerFeed').includes('Alex Rivera') && t('ownerFeed').includes(id1) && t('ownerFeed').includes(pick) && t('ownerFeed').includes('auto service'));
+  ok('topic carried as service, not general visit', st2.reqs[0].service === 'auto service');
+  ok('suggestion chips restored after booking', t('chips').includes('book it') && !t('chips').includes(pick));
   // CASE 2+3: taken slot (seeded occupied) -> alternatives; then duplicate
   const k = Object.keys(st2.cal)[0];
   const taken = Object.keys(st2.cal[k]).find(s => st2.cal[k][s] && !st2.cal[k][s].startsWith('HOLD'));

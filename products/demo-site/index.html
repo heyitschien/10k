@@ -107,6 +107,7 @@ var order=["auto","dental","hvac","medspa"];
 var TIMES=["9:00 AM","10:30 AM","1:00 PM","3:30 PM"];
 var cur="auto";
 var flow=null; // {step:'name'|'phone'|'slot', name, phone, service, preslot}
+var lastService=null; // topic of the last matched FAQ, carried into the booking
 var KEY="k10demo.v1";
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.seq!=null&&s.reqs&&s.cal)return s}catch(e){}return{seq:0,reqs:[],notes:[],cal:{}}}
 function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
@@ -122,10 +123,10 @@ var tabs=document.getElementById('tabs'),chat=document.getElementById('chat'),ch
 function add(t,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=9999}
 function biz(){return B[cur][V[cur].biz]}
 function render(){var v=V[cur];
-tabs.innerHTML="";order.forEach(function(k){var b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=function(){cur=k;flow=null;render()};tabs.appendChild(b)});
+tabs.innerHTML="";order.forEach(function(k){var b=document.createElement('button');b.className='tab'+(k===cur?' on':'');b.textContent=V[k].label;b.onclick=function(){cur=k;flow=null;lastService=null;render()};tabs.appendChild(b)});
 var sel=document.getElementById('biz');sel.innerHTML="";
 B[cur].forEach(function(bb,idx){var o=document.createElement('option');o.value=idx;o.textContent=bb[0];sel.appendChild(o)});
-sel.value=v.biz;sel.onchange=function(){V[cur].biz=+sel.value;flow=null;render()};
+sel.value=v.biz;sel.onchange=function(){V[cur].biz=+sel.value;flow=null;lastService=null;render()};
 var b=biz();
 document.getElementById('bname').textContent=b[0];
 document.getElementById('bmeta').textContent=b[1];
@@ -136,15 +137,16 @@ chips.innerHTML="";v.chips.forEach(function(c){var s=document.createElement('but
 flow=null;renderAll()}
 function renderAll(){renderReceipt();renderSlots();renderFeed();renderCal()}
 function faq(txt){var l=txt.toLowerCase(),v=V[cur];
-for(var i=0;i<v.rules.length;i++){if(new RegExp(v.rules[i][0],"i").test(l))return v.rules[i][1]}
+for(var i=0;i<v.rules.length;i++){if(new RegExp(v.rules[i][0],"i").test(l)){var s=guessService(txt);if(s!=="general visit")lastService=s;return v.rules[i][1]}}
 return"Got it — ask about prices, hours, or tap book it and I'll lock in a slot."}
+function restoreChips(){var v=V[cur];chips.innerHTML="";v.chips.forEach(function(c){var s=document.createElement('button');s.className='chip';s.textContent=c;s.onclick=function(){input.value=c;send()};chips.appendChild(s)})}
 function isBook(txt){return/\b(book|yes|schedule|appointment|consult|reserve|lock|hold)\b/i.test(txt)}
 function send(){var txt=input.value.trim();if(!txt)return;add(txt,'user');input.value='';
 setTimeout(function(){
 if(flow){bookingStep(txt);return}
 if(isBook(txt)){startBooking(txt,null);return}
 add(faq(txt),'bot')},350)}
-function startBooking(txt,preslot){flow={step:'name',name:'',phone:'',service:guessService(txt),preslot:preslot||null};
+function startBooking(txt,preslot){var svc=guessService(txt);if(svc==="general visit"&&lastService)svc=lastService;flow={step:'name',name:'',phone:'',service:svc,preslot:preslot||null};
 add("Great — let's lock it in at "+biz()[0]+". What's your name?",'bot')}
 function guessService(txt){var l=(txt||"").toLowerCase();
 if(/brake|oil|repair|car/.test(l))return"auto service";
@@ -186,7 +188,7 @@ add("Request "+r.id+" for "+label+" sent to "+r.business+"… rechecking the cal
 setTimeout(function(){var s2=load();var rec=null;for(var i=0;i<s2.reqs.length;i++){if(s2.reqs[i].id===r.id)rec=s2.reqs[i]}
 if(!rec)return;rec.status="confirmed";rec.confirmedSlot=label;rec.updated=new Date().toISOString();
 s2.notes.unshift({id:r.id,time:new Date().toISOString(),text:"🔔 NEW BOOKING "+r.id+": "+rec.customer+" ("+rec.phone+") — "+rec.service+" — "+label+" at "+rec.business});save(s2);
-add("Owner confirmed! "+rec.id+" → "+label+". Receipt + owner text below.",'bot');renderAll()},1400)}
+add("Owner confirmed! "+rec.id+" → "+label+". Receipt + owner text below.",'bot');renderAll();restoreChips()},1400)}
 function latest(){var st=load();return st.reqs.length?st.reqs[st.reqs.length-1]:null}
 function renderReceipt(){var slot=document.getElementById('receiptSlot');var r=latest();
 if(!r){slot.innerHTML="";return}
